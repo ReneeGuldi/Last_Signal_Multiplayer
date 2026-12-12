@@ -216,6 +216,7 @@ io.on('connection', (socket) => {
             if (Number.isFinite(msg[key])) s[key] = msg[key];
         }
         s.dead = !!msg.dead;
+        s.downed = !!msg.downed; // team lobbies only, if at 0 health, waiting for a revive
     });
 
     // Shared world: the host runs the husks, nests and evac, everyone else sends it what

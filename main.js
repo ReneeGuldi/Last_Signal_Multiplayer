@@ -28,6 +28,14 @@ import './src/game/reset.js';
 import './src/game/spawns.js';
 import './src/game/tower.js';
 import './src/game/weapons.js';
+import './src/game/survival.js';
+import './src/game/backpack.js';
+import './src/game/revive.js';
+import './src/game/keypad.js';
+import './src/game/npcs.js';
+import './src/ui/panels.js';
+import './src/world/gear.js';
+import './src/world/cityExpansion.js';
 import './src/world/buildingTypes.js';
 import './src/world/cityBuildings.js';
 import './src/world/eastSide.js';
@@ -54,6 +62,9 @@ import { props } from './src/game/props.js';
 import { resetGame } from './src/game/reset.js';
 import { spawnEntities } from './src/game/spawns.js';
 import { updateTower } from './src/game/tower.js';
+import { tryGoDown, updateDowned } from './src/game/revive.js';
+import { resetKeypad } from './src/game/keypad.js';
+import {updateNpcs } from './src/game/npcs.js';
 import { initWeapons, updateEffects } from './src/game/weapons.js';
 import { overlayText, overlayTitle } from './src/ui/elements.js';
 import { updateHUD } from './src/ui/hud.js';
@@ -85,7 +96,7 @@ function animate() {
         game.weaponCooldown -= dt;
         updatePlayer(dt);
         updateHazards(dt, time);
-        updateInteraction();
+        updateInteraction(dt);
     } else if (worldRuns) {
         playerBody.velocity.x = 0;
         playerBody.velocity.z = 0;
@@ -106,7 +117,7 @@ function animate() {
     // Multiplayer: share where players are and which way they're facing, then move other players
     if (!game.gameOver) {
         camera.getWorldDirection(lookDir);
-        sendState(dt, playerBody.position, Math.atan2(-lookDir.x, -lookDir.z), game.dead);
+        sendState(dt, playerBody.position, Math.atan2(-lookDir.x, -lookDir.z), game.dead, game.downed);
     }
     updateRemotePlayers(dt);
 
@@ -121,8 +132,12 @@ function animate() {
     sun.target.position.set(playerBody.position.x, 0, playerBody.position.z);
 
     updateCity(time);
+    updateNpcs(dt, time);
     updateHUD();
-    if (game.health <= 0 && !game.gameOver && !game.dead) {
+
+    // team lobbies, if at 0 health you go down first and only die if nobody revives you in time frame
+    const bledOut = updateDowned(dt);
+    if (game.health <= 0 && !game.gameOver && !game.dead && !game.downed && (bledOut || !tryGoDown())) {
         if (inLobby()) {
             // your team keeps going: respawn at the farm when you're ready
             game.dead = true;
@@ -155,6 +170,7 @@ try {
     await loadModels();
     initWeapons();
     buildStaticWorld();
+    resetKeypad();
     spawnEntities();
     camera.position.set(SPAWN.x, 2 + EYE_HEIGHT, SPAWN.z);
     camera.rotation.set(0, SPAWN.yaw, 0);

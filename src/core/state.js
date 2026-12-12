@@ -20,4 +20,13 @@ export const game = {
     shells: 0, // from src/game/weapons.js
     weaponCooldown: 0, // from src/game/weapons.js
     lzHintShown: false, // from src/game/tower.js
+
+    stamina: 100, // from src/game/survival.js (sprinting & jumping use it)
+    exhausted: false, // from src/game/survival.js (ran out of stamina, no sprinting until it refills)
+    food: 100, // from src/game/survival.js
+    water: 100, // from src/game/survival.js
+    downed: false, // from src/game/revive.js
+    downTimer: 0, // from src/game/revive.js
+    boxOpen: false, // from src/game/keypad.js
+    boxCode: '0000', // from src/game/keypad.js (this run's 4-digit code)
 };

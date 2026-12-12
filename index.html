@@ -7,7 +7,6 @@
 </head>
 <body> 
     <div id="hud">
-        <div id="health">Health: 100</div>
         <div id="ammo">Pistol: 30</div>
         <div id="weapons"></div>
         <div id="parts">Radio parts: 0 / 3</div>
@@ -16,12 +15,26 @@
         <div id="you"></div>
         <div id="players"></div>
     </div>
+    <!-- Survival bars in the bottom left, connected to src/ui/hud.js-->
+     <div id="bars">
+        <div class="bar" id="bar-health"><span>Health</span><div class="track"><div class="fill"></div></div></div>
+        <div class="bar" id="bar-stamina"><span>Stamina</span><div class="track"><div class="fill"></div></div></div>
+        <div class="bar" id="bar-food"><span>Food</span><div class="track"><div class="fill"></div></div></div>
+        <div class="bar" id="bar-water"><span>Water</span><div class="track"><div class="fill"></div></div></div>
+     </div>
+
+     <!-- If players are downed in a team lobby: bleed out countdown-->
+      <div id="downed"></div>
+
+      <!-- Backpack (tab), trader, and keypad screens: connected to src/ui/panels.js-->
+       <div id="panel" class="panel"></div>
+
     <div id="hurt"></div>
     <div id="message"></div>
     <div id="prompt"></div>
     <div id="note">
         <div id="note-text"></div>
-        <div id="note-footer"><span id="note-count"></span> · Press E to close</div>
+        <div id="note-footer"><span id="note-count"></span><span id="note-close"> · Press E to close</span></div>
     </div>
     <div id="crosshair"></div>
     <div id="overlay">
@@ -48,7 +61,8 @@
             <p id="lobby-status"></p>
         </div>
         <p>Move: WASD, Sprint: Shift, Jump: Space, Look Around: Mouse, Attack: Click, Shove: F<br>
-        Interact / Pick up / Read: E, Weapons: 1 2 3 or Mouse Wheel</p>
+        Interact / Pick up / Read: E (hold E to revive a teammate), Weapons: 1 2 3 or Mouse Wheel <br>
+        Backpack: Tab, Quick Heal: H</p>
         <button id="restart-btn">Restart run</button>
     </div>
 
