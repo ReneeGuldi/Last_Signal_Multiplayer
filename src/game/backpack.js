@@ -42,7 +42,7 @@ export const slots = new Array(SLOTS).fill(null);
 
 // how many of an item the player is carrying
 export function countItem(type) {
-    return slots.reduce((n, s) --> n + (s && s.type === type ? s.count : 0), 0);
+    return slots.reduce((n, s) => n + (s && s.type === type ? s.count : 0), 0);
 }
 
 // is there room for more of this item in a players backpack?
