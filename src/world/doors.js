@@ -31,6 +31,7 @@ export const KEY_NAMES = {
     motel: 'Motel master key',
     police: 'Police station key',
     fire: 'Fire station key',
+    gate: 'Tower gate key',
 };
 export const keyRing = new Set(); // keys you're carrying (each player finds their own)
 

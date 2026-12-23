@@ -37,6 +37,32 @@ export const LAYOUT = {
     clinic:     [-13, 53.5],// 12 wide: x -19 to -7, just west of Main Street's sidewalk
     laundromat: [13, 53],   // 10 wide: x 8 to 18, just east of Main Street's sidewalk
     garage:     [32, 54.5],
+    // DOWNTOWN (west, past the suburbs):
+    gus:        [-134, 14],   // Gus's trading post
+    hotel:      [-150, 20],   // 6 floors, Dana hides in the lobby 
+    bank:       [-136, -18],  // vault in the back holds a code note
+    office1:    [-152, -18],  // 5 floors 
+    cityHall:   [-187, 20],   // Kessler's office upstairs has the gate key 
+    radio:      [-187, -18],  // WKRL radio station, the transmitter is in the studio upstairs
+    office2:    [-150, 60],   // 7 floors 
+    office3:    [-180, 60],   // 5 floors 
+    cafe:       [-197, 58],   // 
+    office4:    [-142, -51],  // 6 floors 
+    cornerShop: [-153.5, -50],// 
+    dept:       [-187, -54],  // department store
+    
+    
+    // INDUSTRIAL (east, past Mill Road):
+    depot:      [122, 18],    // electronics depot, the antenna coil
+    plant:      [167, 22],    // power plant, the battery is in the control room
+    substation: [167, 60],    // fenced transformers north of the plant
+    factory:    [122, -18],   // 
+    storage:    [167, -18],   // storage warehouse 
+    yard:       [122, -50],   // rail yard office: Old Pete and a code note 
+    truckStop:  [122, 58],   
+    waterTower: [214, 20],
+    tanks:      [214, -20],
+    scrapyard:  [214, 60],
 };
  
 // Position relative to a landmark
@@ -53,9 +79,20 @@ export const ROADS = [
     [-40, -36, -40, 40],  // West Avenue
     [40, -36, 40, 40],    // East Avenue
     [-46, 40, 104, 40],   // North Street (east end runs past the motel)
-    [-100, 0, 100, 0],    // Center Street, from the suburbs out to Mill Road
+    [-232, 0, 232, 0],    // Center Street (all the way from downtown(west) to industrial(east))
     [-46, -36, 104, -36], // South Street (east end runs past the warehouse)
-    [100, -36, 100, 40],  // Mill Road, the east edge of town
+    [100, -80, 100, 80],  // Mill Road, the east edge of town
+    // Downtown (WEST)
+    [-120, -80, -120, 80], // 1st Ave
+    [-165, -80, -165, 80], // 2nd Ave
+    [-210, -80, -210, 80], // 3rd Ave
+    [-210, 40, -120, 40], // North St (downtown part)
+    [-210, -36, -120, -36], // South St (downtown part)
+    // Industrial District (EAST)
+    [145, -80, 145, 80], // Foundry Ave
+    [190, -80, 190, 80], // Rail Ave
+    [100, 40, 232, 40], // North St (industrial section)
+    [100, -36, 232, -36], // SOuth St (industrial section)
 ];
  
 export const FLOOR_H = 3.6;               // height of one story

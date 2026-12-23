@@ -121,7 +121,7 @@ const lamps = []; // Stores working lamps for the flickering effect
 
 // Adds a street lamp.
 // (toX, toZ): which way the arm reaches, toward the road
-function buildLamp(g, x, z, toX, toZ, lit = false) {
+export function buildLamp(g, x, z, toX, toZ, lit = false) {
     const POLE = 0x4a4844;
     part(g, 0.16, 5.6, 0.16, x, 2.8, z, POLE);
     part(g, 0.35, 0.3, 0.35, x, 0.15, z, POLE);
@@ -231,13 +231,14 @@ export function buildStreetDetails() {
     // Benches, hydrants and mailboxes along the sidewalks (Blockbench models; skipped if not loaded)
     // (kept away from the crossroads at z = -36, 0 and 40)
     [[-20, 1], [20, -1], [60, 1]].forEach(([bz, side]) => {
-        placeProp('park_bench', side * edge, bz, -side * Math.PI / 2); // facing the road
+        // the blockbench model faces -z from creation, so turning it 90 degrees to point the seat at the road 
+        placeProp('park_bench', side * edge, bz, side * Math.PI / 2, 0, null, 3.4); 
     });
     [[-24, 1], [16, 1], [30, -1], [56, 1]].forEach(([hz, side]) => {
         placeProp('fire_hydrant', side * (edge - 0.3), hz, 0);
     });
     [[-22, -1], [-30, 1], [24, -1], [72, 1], [88, -1]].forEach(([mx, side]) => {
-        placeProp('mailbox', mx, side * edge, side > 0 ? 0 : Math.PI); // door toward the street
+        placeProp('mailbox', mx, side * edge, side > 0 ? 0 : Math.PI, 0, null, 3.4); // door toward the street
     });
 }
  

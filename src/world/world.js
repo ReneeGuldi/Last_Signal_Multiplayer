@@ -2,6 +2,7 @@
 
 import { buildSecrets } from '../game/interact.js';
 import { building, placeModelBuilding, placeProp } from './blockbench.js';
+import { buildCityExpansion } from './cityExpansion.js';
 import { reserve } from './builders.js';
 import { buildApartment, buildHardware, buildHouseB, buildPharmacy, buildPolice, furnishOldBuildings } from './cityBuildings.js';
 import { buildFireStation, buildGrocery, buildMotel, buildSuburbHouse, buildWarehouse } from './eastSide.js';
@@ -68,6 +69,9 @@ export function buildStaticWorld() {
     building('clinic', ...LAYOUT.clinic, { rotY: Math.PI }, () => buildClinic(...LAYOUT.clinic));
     building('laundromat', ...LAYOUT.laundromat, { rotY: Math.PI }, () => buildLaundromat(...LAYOUT.laundromat));
     building('garage', ...LAYOUT.garage, { rotY: Math.PI }, () => buildGarage(...LAYOUT.garage));
+
+    // Adding the bigger city with buildCityExpansion(): add tower fence, downtown, industrial district, npcs, and code notes to unlock the keypad junction box at the radio tower.
+    buildCityExpansion();
  
     buildStreetDetails();
     buildNature();

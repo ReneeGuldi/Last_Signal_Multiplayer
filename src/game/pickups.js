@@ -8,6 +8,7 @@ import { shareTake } from './coop.js';
 import { WEAPONS, giveWeapon } from './weapons.js';
 import { showMessage } from '../ui/hud.js';
 import { KEY_NAMES, keyRing } from '../world/doors.js';
+import { ITEMS, addItem } from './backpack.js';
 
 //------------------------------------------------
 // Item Pick Ups (press E)
@@ -15,19 +16,76 @@ import { KEY_NAMES, keyRing } from '../world/doors.js';
 // length: weapons are sized by their longest size since blockbench scales vary from my models
 
 export const PICKUP_TYPES = {
+    // story objectives
     battery:     { model: 'battery', scale: 2, radio: true, label: 'the battery' },
     coil:        { model: 'coil', scale: 1.5, radio: true, label: 'the antenna coil' },
     transmitter: { model: 'transmitter', scale: 2, radio: true, label: 'the transmitter' },
+    
+    // standard pickup items
     medkit:      { model: 'medkit', scale: 1.5, respawn: 60, label: 'Medkit' },
     ammo:        { model: 'ammo', scale: 1.5, respawn: 40, label: 'Pistol ammo' },
     shells:      { model: 'ammo', scale: 1.5, respawn: 50, label: 'Shotgun shells', tint: 0xb04a2a },
+    
+    // weapons
     shotgun:     { model: 'shotgun', weapon: 'shotgun', length: 0.9, label: 'the Shotgun' },
     machete:     { model: 'machete', weapon: 'machete', length: 1.1,  roll: Math.PI / 2, label: 'the Machete' },
+    
     // keys open locked doors (see KEY_NAMES in the Doors section)
     motelKey:    { key: 'motel', color: 0xc8a040, label: 'the Motel master key' },
     policeKey:   { key: 'police', color: 0x6a8ac8, label: 'the Police station key' },
     fireKey:     { key: 'fire', color: 0xc84a3a, label: 'the Fire station key' },
+    gateKey:     { key: 'gate', color: 0x4ac86a, label: 'the Tower gate key' },
+
+    // These go into the backpack instead of being use right away by the player
+    food:        { build: canModel, respawn: 120, item: 'food', label: 'Canned Food' },
+    water:       { build: bottleModel, respawn: 120, item: 'water', label: 'Water Bottle' },
+    scrap:       { build: scrapModel, respawn: 90, item: 'scrap', count: 3, label: 'Scrap' },
+
 };
+
+// Medkits also go in the player backpack:
+PICKUP_TYPES.medkit.item = 'medkit';
+
+// Food, Water, and Scrap models are built from boxes in javascript first until block bench models are created for them
+function boxPart(g, w, h, d, x, y, z, color, emissive = 0x000000) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 0.25 }));
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    g.add(m);
+    return m;
+}
+
+
+function canModel() {
+    const g = new THREE.Group();
+    boxPart(g, 0.22, 0.28, 0.22, 0, 0, 0, 0x9a9a92, 0x333333);  // tin
+    boxPart(g, 0.23, 0.14, 0.23, 0, 0, 0, 0xc84a2a, 0x5a1a0a);  // label
+    boxPart(g, 0.22, 0.28, 0.22, 0.26, 0, 0.05, 0x9a9a92, 0x333333);
+    boxPart(g, 0.23, 0.14, 0.23, 0.26, 0, 0.05, 0x3a8a4a, 0x0a3a1a);
+    return g;
+}
+
+
+function bottleModel() {
+    const g = new THREE.Group();
+    boxPart(g, 0.16, 0.34, 0.16, 0, 0, 0, 0x6ab0e0, 0x1a4a6a); // bottle
+    boxPart(g, 0.17, 0.1, 0.17, 0, 0.02, 0, 0xe8e8e8, 0x444444); // label
+    boxPart(g, 0.07, 0.06, 0.07, 0, 0.2, 0, 0x2a5aaa);          // cap
+    return g;
+}
+
+
+function scrapModel() {
+    const g = new THREE.Group();
+    boxPart(g, 0.4, 0.06, 0.3, 0, -0.1, 0, 0x7a6a5a, 0x221a10, 0);
+    boxPart(g, 0.08, 0.3, 0.08, 0.1, 0, 0.05, 0x8a8a80, 0x222222);
+    boxPart(g, 0.25, 0.08, 0.08, -0.06, 0.02, -0.06, 0xa06030, 0x301a08).rotation.y = 0.6;
+    boxPart(g, 0.14, 0.14, 0.04, 0.02, 0.1, 0.1, 0x5a7a5a, 0x10200f).rotation.z = 0.5;
+    g.scale.setScalar(1.4);
+    return g;
+}
+
+
 
 // A key built from boxes, with a colored tag so players can tell them apart
 function keyModel(color) {
@@ -63,10 +121,16 @@ export function resetPickupIds() {
 
 // temporary: loot dropped by husks/nests. Blinks and disappears after 25s, never respawns
 // y: height of the floor it sits on (for pickups upstairs or on tables)
-export function spawnPickup(type, x, z, { temporary = false, y = 0, id = null } = {}) {
+export function spawnPickup(type, x, z, { temporary = false, y = 0, id = null, life = 25 } = {}) {
     const config = PICKUP_TYPES[type];
     let mesh;
-    if (config.key) {
+
+    if (config.build) {
+        mesh = new THREE.Group();
+        mesh.add(config.build());
+        scene.add(mesh);
+    } else if (config.key) {
+        if (config.build) {}
         mesh = new THREE.Group();
         mesh.add(keyModel(config.color));
         scene.add(mesh);
@@ -92,7 +156,7 @@ export function spawnPickup(type, x, z, { temporary = false, y = 0, id = null } 
         mesh.add(glow);
     }
 
-    const p = { id: id ?? 'p' + nextPickupId++, type, mesh, baseY: y, collected: false, respawnTimer: 0, temporary, life: 25 };
+    const p = { id: id ?? 'p' + nextPickupId++, type, mesh, baseY: y, collected: false, respawnTimer: 0, temporary, life };
     pickups.push(p);
     return p;
 }
@@ -100,9 +164,9 @@ export function spawnPickup(type, x, z, { temporary = false, y = 0, id = null } 
 export function collect(p) {
     const config = PICKUP_TYPES[p.type];
 
-    // don't waste a medkit at full health, leave it for later
-    if (p.type === 'medkit' && game.health >= 100) {
-        showMessage('Your health is already full.', 1.5);
+    // backpack items: only picked up if the player has room left in their bag
+    if (config.item && !addItem(config.item, config.count ?? 1)) {
+        showMessage('Your backpack is full. Drop (tab) or sell (find Gus) something.', 2);
         return;
     }
 
@@ -125,9 +189,9 @@ export function collect(p) {
         keyRing.add(config.key);
         game.score += 25;
         showMessage(`Found the ${KEY_NAMES[config.key]}!`, 3);
-    } else if (p.type === 'medkit') {
-        game.health = Math.min(100, game.health + 35);
-        showMessage('+35 health');
+    } else if (config.item) {
+        const n = config.count ?? 1;
+        showMessage(`${ITEMS[config.item].name}${n > 1 ? ' x' + n : ''} added to your backpack`, 3);
     } else if (p.type === 'ammo') {
         game.ammo += 15;
         showMessage('+15 pistol ammo');

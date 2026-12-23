@@ -118,7 +118,9 @@ export function buildMultiStory(x, z, o) {
     return b;
 }
  
+
 // Creates a one-story building with optional storefront windows and a pitched roof
+
 // o.door: { kind, key } for the front door (see Doors), or false for an open doorway
 // o.height: wall height (warehouses are taller)
 export function buildShop(x, z, o) {
@@ -137,8 +139,10 @@ export function buildShop(x, z, o) {
     b.solid(T, H, d, w / 2, H / 2, 0, WALL);
     b.solid(seg, H, T, -(DOOR / 2 + seg / 2), H / 2, d / 2, WALL);
     b.solid(seg, H, T, DOOR / 2 + seg / 2, H / 2, d / 2, WALL);
+   
     b.box(DOOR, H - 2.6, T, 0, 2.6 + (H - 2.6) / 2, d / 2, WALL);
     b.box(w - T, 0.04, d - T, 0, 0.02, 0, o.floor ?? 0x5e574e);
+   
     if (o.door !== false) b.door(0, d / 2, DOOR, 2.6, o.door ?? {});
  
     if (o.storefront) {
@@ -151,6 +155,7 @@ export function buildShop(x, z, o) {
     }
     for (const s of [-1, 1]) b.box(0.06, 1.0, 1.2, s * (w / 2 + 0.17), 1.8, 0, Math.random() < 0.4 ? 0x1e1c1a : GLASS);
  
+    
     if (o.pitched) {
         const ROOF = o.roof ?? 0x5a3a2e;
         b.box(w / 2 + 0.6, 0.25, d + 0.8, -w / 4, H + 0.8, 0, ROOF, 0, 0, 0.45);
@@ -162,6 +167,7 @@ export function buildShop(x, z, o) {
     } else {
         b.box(w + 0.4, 0.3, d + 0.4, 0, H + 0.15, 0, o.roof ?? 0x3f3a36);
     }
+  
     if (o.sign) {
         b.box(w * 0.6, 0.7, 0.15, 0, H - 0.25, d / 2 + 0.25, o.sign);
         b.box(w * 0.5, 0.25, 0.17, 0, H - 0.25, d / 2 + 0.26, 0xd8d0b8);
@@ -170,5 +176,57 @@ export function buildShop(x, z, o) {
     o.furnish?.(b);
     b.finish();
     reserve(x - w / 2 - 1, z - d / 2 - 1, x + w / 2 + 1, z + d / 2 + 1);
+    return b;
+}
+
+
+
+//------------------------
+// Creates a tall city building: the bottom two floors are a normal buildMultiStory you can walk around in, and the floors above are solid (you can't get up there) with rows of windows.
+// o: everything buildMultiStory takes, plus floors (total number of floors, 3 or more)
+
+export function buildHighRise(x, z, o) {
+    const b = buildMultiStory(x, z, o);
+    const extra = (o.floors ?? 5) - 2;
+
+    if (extra <= 0) return b;
+
+    const t = makeBuilder(x, z, o.flip);
+    const { w, d } = o;
+    const FH = FLOOR_H;
+    const base = FH * 2 + 0.5;    // sits on the roof of the bottom two floors
+    const H = extra * FH;
+    const WALL = o.wall ?? 0x8f8374;
+    const TRIM = o.trim ?? 0x5a4f44;
+    const GLASS = 0x3e4a48;
+    const DARK = 0x1e1c1a;
+
+    t.box(w, H, d, 0, base + H / 2, 0, WALL);
+    
+    for (let f = 0; f < extra; f++) {    
+        const y = base + f * FH + 1.8;
+        
+        for (let wx = -w / 2 + 1.6; wx <= w / 2 - 1.6; wx += 2.6) {
+            for (const side of [1, -1]) t.box(1.3, 1.4, 0.06, wx, y, side * (d / 2 + 0.04), Math.random() < 0.3 ? DARK : GLASS);
+        }
+        
+        for (let wz = -d / 2 + 1.6; wz <= d / 2 - 1.6; wz += 2.6) {
+            for (const side of [1, -1]) t.box(0.06, 1.4, 1.3, side * (w / 2 + 0.04), y, wz, Math.random() < 0.3 ? DARK : GLASS);
+        }
+
+        // a ledge between floors
+        t.box(w + 0.2, 0.15, d + 0.2, 0, base + f * FH, 0, TRIM);
+    }
+
+    // parapet and rooftop machinery
+    const top = base + H;
+    t.box(w + 0.3, 0.6, 0.25, 0, top + 0.3, d / 2, TRIM);
+    t.box(w + 0.3, 0.6, 0.25, 0, top + 0.3, -d / 2, TRIM);
+    t.box(0.25, 0.6, d + 0.3, w / 2, top + 0.3, 0, TRIM);
+    t.box(0.25, 0.6, d + 0.3, -w / 2, top + 0.3, 0, TRIM);
+    t.box(2.4, 1.4, 2, -w / 4, top + 0.7, -d / 6, 0x6a6a64); // air conditioning unit
+    t.box(1.6, 2.4, 1.6, w / 4, top + 1.2, d / 6, 0x5a5048);  // stairwell hut
+    o.top?.(t, top); // anything extra on the roof
+    t.finish();
     return b;
 }

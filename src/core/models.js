@@ -25,6 +25,7 @@ const MODEL_FILES = {
     nest: 'models/nest.gltf',
     runner: 'models/husk_ver_3.gltf',
     brute: 'models/husk_ver_2.gltf',
+    backpack: 'models/backpack.gltf',
 
 
     // Furniture & Buildings (some not implemented at the moment)
