@@ -3,6 +3,7 @@
 // The host's game is the "real" one: its husks think and attack, its nests spawn, its ambushes fire and its evac countdown decides when everyone wins. Everyone else's husks are puppets: they copy where the host's husks are, 10 times a second. When you change the world (shoot a husk, grab a pickup, open a drawer, blow up a barrel), your game tells the others with sendWorld(kind, data, to), and onWorldMessage() below is where every game handles what it hears. Playing solo, none of this runs: you are your own host.
 //
 //   kind          who sends it -> to   what it means
+
 //   husks         host -> all          where every husk is: [id, type, x, y, z, facing, mode, dead]
 //   hit           anyone -> host       "I hit husk id for this much damage"
 //   push          anyone -> host       "I shoved husk id"
@@ -36,6 +37,8 @@ import { explode } from './weapons.js';
 import { showMessage } from '../ui/hud.js';
 import { drawers, setDrawer } from '../world/blockbench.js';
 import { breakBarricade, damageBarricade } from '../world/evacRoute.js';
+import { getRevived } from './revive.js';
+import { clueFromTeammate, cluesKnown, foundClue, openBox, setBoxCode } from './keypad.js';
 
 const HUSK_SEND_RATE = 10; // husk updates per second from the host
 let huskTimer = 0;
@@ -53,9 +56,10 @@ export function runsWorld() {
 // id is null for you, or the teammate's player id.
 export function huskTargets() {
     const list = [];
-    if (!game.dead) list.push({ id: null, x: playerBody.position.x, y: playerBody.position.y, z: playerBody.position.z });
+    // downed players are left alone (husks will attack whoever is up and standing still)
+    if (!game.dead && !game.downed) list.push({ id: null, x: playerBody.position.x, y: playerBody.position.y, z: playerBody.position.z });
     if (inLobby()) {
-        for (const p of playerList()) if (!p.dead) list.push(p);
+        for (const p of playerList()) if (!p.dead && !p.downed) list.push(p);
     }
     return list;
 }
@@ -104,11 +108,12 @@ export function giveScore(by, amount) {
     else sendWorld('score', { amount }, by);
 }
 
-// Host: a husk or nest dropped loot. Everyone gets the same pickup with the same id.
-export function dropLoot(type, x, z, y = 0) {
+// Host: a husk or nest dropped loot. (or anyone: items dropped from backpacks by players also) 
+// Everyone gets the same pickup with the same id. Life: seconds before it disappears
+export function dropLoot(type, x, z, y = 0, life = 25) {
     const id = 'd' + Math.random().toString(36).slice(2, 9);
-    spawnPickup(type, x, z, { temporary: true, y, id });
-    sendWorld('drop', { id, type, x, z, y });
+    spawnPickup(type, x, z, { temporary: true, y, id, life });
+    sendWorld('drop', { id, type, x, z, y, life });
 }
 
 // You picked something up: it disappears for everyone (weapons stay, so everyone can grab one)
@@ -155,6 +160,9 @@ export function syncNewPlayer(id) {
         partsFound: game.partsFound,
         towerState: game.towerState,
         evacTimer: game.evacTimer,
+        code: game.boxCode,
+        boxOpen: game.boxOpen,
+        clues: cluesKnown(),
     }, id);
 }
 
@@ -207,7 +215,7 @@ export function onWorldMessage(kind, data, from, resetGame) {
         // --- the host telling everyone something
         case 'drop':
             if (!findPickup(data.id) && PICKUP_TYPES[data.type]) {
-                spawnPickup(data.type, num(data.x), num(data.z), { temporary: true, y: num(data.y, 20), id: data.id });
+                spawnPickup(data.type, num(data.x), num(data.z), { temporary: true, y: num(data.y, 20), id: data.id, life: num(data.life, 120) || 25 });
             }
             break;
         case 'nestDown': {
@@ -252,6 +260,21 @@ export function onWorldMessage(kind, data, from, resetGame) {
         case 'sync':
             applySync(data);
             break;
+        case 'downed':
+            showMessage(`${playerName(from)} is down! Hold [E] next to them to revive.`, 3.5);
+            break;
+        case 'revive':
+            getRevived(from);
+            break;
+        case 'code':
+            if (!host && typeof data?.code == 'string') setBoxCode(data.code);
+            break;
+        case 'box':
+            openBox(playerName(from));
+            break;
+        case 'clue':
+            clueFromTeammate(num(data?.index, 3), from);
+            break;
     }
 }
 
@@ -293,5 +316,9 @@ function applySync(s) {
     }
     if (s.barricadeDown) breakBarricade(true, true);
     game.partsFound = num(s.partsFound, 3);
+
+    if (typeof s.code == 'string') setBoxCode(s.code);
+    if (s.boxOpen) openBox(null);
+    for (const i of s.clues || []) foundClue(num(i, 3));
     setTowerState(s.towerState, num(s.evacTimer), null);
 }

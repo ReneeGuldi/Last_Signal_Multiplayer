@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { io } from 'socket.io-client';
+import { addBackpack } from './world/gear.js';
 
 const HOSTED_SERVER_URL = '';
 
@@ -206,6 +207,10 @@ function buildModel(r) {
         legR: model.getObjectByName('leg_right'),
     };
     r.tag = makeNameTag(r.profile.name, colorHex);
+    
+    // A backpack on players back:
+    if (source) addBackpack(model, PLAYER_SCALE);
+
     r.root.add(model, r.tag);
 }
 
@@ -225,6 +230,7 @@ function addRemote(p) {
         swing: 0,
         profile: { name: p.name, model: p.model, color: p.color },
         dead: !!p.dead,
+        downed: !!p.downed,
     };
     buildModel(r);
     remotes.set(p.id, r);
@@ -310,6 +316,7 @@ function listen() {
             r.target.set(p.x, p.y, p.z);
             r.targetRotY = p.rotY;
             r.dead = !!p.dead;
+            r.downed = !!p.downed;
         }
     });
 
@@ -418,7 +425,7 @@ export function sendProfile(profile) {
 }
 
 // Call every frame with the player's physics position and the camera's facing
-export function sendState(dt, position, rotY, dead = false) {
+export function sendState(dt, position, rotY, dead = false, downed = false) {
     if (!isOpen() || !lobby) return;
     sendTimer -= dt;
     if (sendTimer > 0) return;
@@ -429,6 +436,7 @@ export function sendState(dt, position, rotY, dead = false) {
         z: +position.z.toFixed(2),
         rotY: +rotY.toFixed(3),
         dead,
+        downed,
     });
 }
 
@@ -457,9 +465,9 @@ export function inLobby() {
     return !!lobby && isOpen();
 }
 
-// Where everyone else is: [{ id, x, y, z, dead }] (y is the middle of their body, like ours)
+// Where everyone else is: [{ id, x, y, z, dead, downed }] (y is the middle of their body, like ours)
 export function playerList() {
-    return [...remotes.entries()].map(([id, r]) => ({ id, x: r.target.x, y: r.target.y, z: r.target.z, dead: r.dead }));
+    return [...remotes.entries()].map(([id, r]) => ({ id, x: r.target.x, y: r.target.y, z: r.target.z, dead: r.dead, downed: r.downed }));
 }
 
 export function playerName(id) {
@@ -505,5 +513,12 @@ export function updateRemotePlayers(dt) {
 
         // little bounce in each player's step
         if (r.model) r.model.position.y = FEET_OFFSET + Math.abs(Math.sin(r.walkPhase)) * r.swing * 0.08;
+
+        // Downed teammates lay on the ground until another player revives them
+        if (r.model) {
+            r.model.rotation.x = r.downed ? -Math.pi / 2 : 0;
+            if (r.downed) r.model.position.y = FEET_OFFSET + 0.2;
+        }
+        if (r.tag) r.tag.position.y = r.downed ? 0.6 : 1.75;
     }
 }

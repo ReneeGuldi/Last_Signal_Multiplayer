@@ -55,12 +55,14 @@ export function updateTower(dt, time, playing = true) {
 
     if (game.towerState === 'dead') {
         if (distToTower < 6) {
-            if (game.partsFound >= 3) {
+            if (game.partsFound >= 3 && game.boxOpen) {
                 advanceTower('broadcasting');
             } else if (!game.towerHintShown) {
                 game.towerHintShown = true;
+                if (game.partsFound < 3)
                 showMessage(`The tower is dead. Find the radio parts (${game.partsFound}/3).`, 3);
-            }
+                else showMessage('The junction box at the foot of the radio tower is locked. Find the code.', 3.5);
+            } 
         } else {
             game.towerHintShown = false;
         }

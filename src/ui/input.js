@@ -14,6 +14,10 @@ import { showMessage } from './hud.js';
 import { updateProfile } from './menu.js';
 
 
+import { isPanelOpen, panelKey } from './panels.js';
+import { quickHeal, toggleBackpack } from '../game/backpack.js';
+
+
 //------------------------------------------------
 // Controls & Input from player
 // PointerLockControls hides the curser and turns mouse movement into looking around
@@ -34,6 +38,7 @@ controls.addEventListener('lock', () => {
 });
 controls.addEventListener('unlock', () => {
     releaseAllKeys(); // otherwise a key held while pausing stays "held" when you come back
+    if (isPanelOpen()) return;
     overlay.style.display = 'flex';
     updateRestartButton();
 });
@@ -97,14 +102,25 @@ restartBtn.addEventListener('click', (e) => {
 
 document.addEventListener('keydown', (e) => { 
     if (e.target.tagName === 'INPUT') return;
-    keys[e.code] = true; 
+    if (e.code == 'Tab') e.preventDefault(); // Tab would jump around the page instead
+    // a panel (either backpack, trader, or keypad) is open: it gets the keys
+    if (isPanelOpen()) {
+        panelKey(e);
+        return;
+    }
+    keys[e.code] = true;
+    
+    if (e.code == 'Tab' && controls.isLocked && !game.gameOver && !e.repeat) toggleBackpack();
+    if (e.code == 'KeyH' && controls.isLocked && !game.gameOver) quickHeal();
+
+    
     if (e.code === 'Enter' && game.gameOver) restartFromMenu();
     else if (e.code === 'Enter' && game.dead) respawnFromMenu();
     if (e.code === 'KeyR' && controls.isLocked && !game.gameOver) {
         showMessage('No need to reload: ammo comes straight from your pack.', 2.5);
     }
     if (e.code === 'KeyF' && controls.isLocked && !game.gameOver) shove();
-    if (e.code === 'KeyE' && controls.isLocked && !game.gameOver) interact();
+    if (e.code === 'KeyE' && controls.isLocked && !game.gameOver && !e.repeat) interact();
     if (controls.isLocked && !game.gameOver) {
         if (e.code === 'Digit1') equip('pistol');
         if (e.code === 'Digit2') equip('shotgun');

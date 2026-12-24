@@ -209,6 +209,9 @@ function huskTarget(h, px, py, pz) {
     return chase;
 }
 
+// husks farther than this distance away from the player mean the player can rest:
+const SLEEP_DIST = 85;
+
 export function updateHusks(dt, time) {
     // Loop backwards so removing a dead husk doesn't skip the next one
     for (let i = husks.length - 1; i >= 0; i--) {
@@ -246,6 +249,15 @@ export function updateHusks(dt, time) {
         const dx = px - h.body.position.x;
         const dz = pz - h.body.position.z;
         const dist = Math.hypot(dx, dz);
+
+        // if the husks are far from every player and not hunting anyone: stand still + skip thinking
+        // This keeps the use of husks cheap
+        if (dist > SLEEP_DIST && h.mode == 'chase' && h.alertTimer <= 0 && h.stun <= 0) {
+            h.body.velocity.x = 0;
+            h.body.velocity.z = 0;
+            h.mesh.position.copy(h.body.position);
+            continue;
+        }
 
         // only fight on the same floor as the player, otherwise wander around, don't bite through the ceiling/floir
         const sameFloor = Math.abs(target.y - h.body.position.y) < 1.5;
@@ -416,6 +428,7 @@ function killHusk(h, impulse, by = null) {
     const z = h.body.position.z;
     const floorY = Math.max(0, h.body.position.y - h.radius - 0.1);
     if (Math.random() < h.t.drop) dropLoot(Math.random() < 0.25 ? 'shells' : 'ammo', x, z, floorY);
+    if (Math.random() < 0.35) dropLoot('scrap', x = 0.8, z, floorY); // trader taking scrap
     if (h.type === 'brute') dropLoot('medkit', x + 1, z, floorY);
 }
 

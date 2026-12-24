@@ -17,6 +17,11 @@ import { resetDrawers } from '../world/blockbench.js';
 import { resetDoors } from '../world/doors.js';
 import { chopper, hazards } from '../world/evacRoute.js';
 import { beaconBulb, beaconLight } from '../world/landmarks.js';
+import { resetBackpack } from './backpack.js';
+import { resetKeypad } from './keypad.js';
+import { resetNpcs } from './npcs.js';
+import { resetRevive } from './revive.js';
+import { resetSurvival } from './survival.js';
 
 //------------------------------------------------
 // Game Reset
@@ -69,6 +74,11 @@ export function resetGame() {
     hurtEl.style.opacity = 0;
 
     game.health = 100;
+    resetSurvival();
+    resetBackpack();
+    resetRevive();
+    resetKeypad();
+    resetNpcs();
     game.ammo = 30;
     game.shells = 0;
     owned.shotgun = false;

@@ -23,7 +23,7 @@ import { breakBarricade, damageBarricade } from '../world/evacRoute.js';
 // Never helpless: shove husks in front of you away, even with 0 ammo
 
 export function shove() {
-    if (game.meleeCooldown > 0) return;
+    if (game.meleeCooldown > 0 || game.downed) return;
     game.meleeCooldown = 0.7;
 
     // jab the gun forward
@@ -154,7 +154,7 @@ function cycleWeapon(dir) {
 }
  
 document.addEventListener('mousedown', (e) => {
-    if (e.button !== 0 || !controls.isLocked || game.gameOver) return;
+    if (e.button !== 0 || !controls.isLocked || game.gameOver || game.downed) return;
     attack();
 });
 document.addEventListener('wheel', (e) => {

@@ -158,11 +158,26 @@ export function spawnEntities() {
     spawnBarrel(...at('garage', 5.5, 4.5));
     spawnBarrel(...at('garage', -2, -8)); // outside: blow the boards off
 
-    // One radio part at each location
-    spawnPickup('battery', ...at('gas', 0, 7));          // under the gas station canopy
-    spawnPickup('coil', ...at('house', 0, -2));          // inside the collapsed house
-    spawnPickup('transmitter', ...at('bus', 7.5, -2.7)); // beside the bus
- 
+    // radio parts now placed in alternate file (see spawnCityExpansion) 
+    spawnPickup('water', ...at('gas', 0, 7)); // under gas station canopy (replaces radio tower battery)
+    spawnPickup('scrap', ...at('house', 0, -2)); // inside collapsed house (replaced radio tower coil)
+    spawnPickup('food', ...at('bus', 7.5, -2.7)); // beside the bus (replaced radio tower transmitter)
+
+    // Food & Water placements around the old town:
+
+    spawnPickup('water', ...at('farm', 9, -2)); // by npc "Marta" at the start by the farm 
+    spawnPickup('food', ...at('farm', 9, -3.2)); 
+    spawnPickup('food', ...at('diner', 1, -1));
+    spawnPickup('food', ...at('grocery', -1.5, 1));
+    spawnPickup('water', ...at('grocery', 2.5, 3.5));
+    spawnPickup('water', ...at('houseB', -1.6, -1.2), { y: 0.82 });
+    spawnPickup('food', ...at('motel', -11.9, 2.4), { y: 1.06 });
+    spawnPickup('water', ...at('laundromat', -2, 0));
+    spawnPickup('scrap', ...at('garage', 3, 2));
+    spawnPickup('scrap', ...at('crash', -3, 3));
+
+    spawnCityExpansion();
+
     // Weapons, as rewards for exploring
     spawnPickup('shotgun', ...at('police', 2.5, 1), { y: UPPER_Y }); // police armory, upstairs
     spawnPickup('machete', ...at('hardware', 1.8, -3.25), { y: 1.06 }); // on the hardware store workbench
@@ -207,4 +222,127 @@ export function spawnEntities() {
     spawnPickup('medkit', 0, -125);
  
     setupTriggers();
+}
+
+
+
+//--------------------
+// The bigger city (built in src/world/cityExpansion.js). Remember which way each building faces:
+// "faces south" means its front door is toward -z, so the inside is at +z from the door.
+function spawnCityExpansion() {
+    // --- DOWNTOWN (west)
+    // Gus's trading post is safe. Supplies nearby to get you started.
+    spawnPickup('scrap', ...at('gus', -3, -4));
+    spawnPickup('food', ...at('gus', 4, -6));
+
+    // Hotel (faces south): Dana in the lobby, husks upstairs, the pantry has food and water
+    guards('hotel', 1, 2, [['normal', 1, 2], ['runner', 3, -2]], 6, UPPER_Y);
+    spawnPickup('food', ...at('hotel', 4.6, 3.6));
+    spawnPickup('water', ...at('hotel', 3.6, 4.6));
+    spawnPickup('medkit', ...at('hotel', -3, 3.8), { y: UPPER_Y });
+
+    // Bank (faces north): two out front, one inside. The code note is in the vault.
+    guards('bank', 0, 7, [['normal', -2, 7], ['runner', 3, 8]]);
+    guards('bank', 3, 0, [['normal', 3, 1]], 5);
+    spawnPickup('scrap', ...at('bank', 2.6, -4.2));
+
+    // Office towers
+    guards('office1', 0, 0, [['normal', 2, 1]], 6);
+    spawnPickup('ammo', ...at('office1', 1.5, -2), { y: 0.82 });
+    guards('office2', 0, -9, [['normal', -3, -9], ['normal', 4, -8.5]]);
+    guards('office2', 2, 2, [['runner', 2, 2]], 6, UPPER_Y);
+    spawnPickup('medkit', ...at('office2', 2, 3), { y: UPPER_Y + 0.82 });
+    guards('office3', 0, 0, [['normal', 0, 0]], 6);
+    spawnPickup('scrap', ...at('office3', 2, 2), { y: 1.06 });
+    guards('office4', 0, 9, [['normal', -2, 9], ['normal', 2, 9.5]]);
+    spawnPickup('water', ...at('office4', 3.5, -2.5), { y: UPPER_Y });
+
+    // City Hall (faces south): a brute downstairs (too big for the stairs), two upstairs.
+    // The gate key is in Kessler's desk drawer upstairs.
+    guards('cityHall', 0, -10, [['normal', -3, -10], ['normal', 3, -10.5], ['runner', 0, -12]]);
+    guards('cityHall', 2, 0, [['brute', 2, 0]], 7);
+    guards('cityHall', 3, 3, [['normal', 3, 3], ['runner', -2, 2]], 7, UPPER_Y);
+    if (!stockDrawer(...at('cityHall', 5, 5.2), 'gateKey')) spawnPickup('gateKey', ...at('cityHall', 5, 5.2), { y: UPPER_Y + 0.82 });
+    spawnPickup('medkit', ...at('cityHall', -4, -3));
+
+    // WKRL radio station (faces north): the transmitter is on the mixing desk upstairs
+    guards('radio', 0, 8, [['normal', -2, 8], ['normal', 3, 8.5]]);
+    guards('radio', 3, 0, [['normal', 3, 0], ['runner', 4, 3]], 6, UPPER_Y);
+    spawnPickup('transmitter', ...at('radio', 3, -3), { y: UPPER_Y + 0.82 });
+
+    // Cafe, corner shop, department store
+    spawnPickup('food', ...at('cafe', 0, 2.6), { y: 1.06 });
+    spawnPickup('water', ...at('cornerShop', 0, -1));
+    spawnPickup('food', ...at('cornerShop', 0, 1.5));
+    spawnNest(...at('dept', 0, -5));
+    guards('dept', 0, 0, [['normal', -4, 0], ['normal', 4, 1], ['runner', 0, 4], ['brute', 8, -5]], 10);
+    spawnPickup('food', ...at('dept', -4.5, 4));
+    spawnPickup('water', ...at('dept', 4.5, 4));
+    spawnPickup('shells', ...at('dept', 9, -7));
+    spawnPickup('ammo', ...at('cafe', -3, 2));
+    spawnBarrel(...at('dept', -2, 11.5)); // or blow the boards off
+
+    // Wanderers on the downtown streets
+    createHusk(-120, 30, 'runner');
+    createHusk(-165, -10);
+    createHusk(-178, 40);
+    createHusk(-140, -36, 'runner');
+    createHusk(-205, 5);
+    createHusk(-120, -60, 'brute', { home: { x: -120, z: -60 }, guardRadius: 10 });
+    spawnPickup('scrap', -165, 34);
+    spawnPickup('scrap', -128, -40);
+    spawnPickup('ammo', -170, -64); // by the police cruiser
+    spawnBarrel(-163, 6);
+    spawnBarrel(-123, 44);
+
+    // --- INDUSTRIAL DISTRICT (east)
+    // Electronics depot (faces south, boarded): the antenna coil is on the workbench at the back
+    guards('depot', 0, 0, [['normal', -2, 1], ['runner', 3, 2]], 7);
+    spawnPickup('coil', ...at('depot', 4.5, 5.6), { y: 1.06 });
+    spawnPickup('scrap', ...at('depot', -5, -4));
+
+    // Power plant (faces south, boarded): the battery is on the control room console
+    guards('plant', 0, -12, [['normal', -4, -12], ['normal', 4, -12]]);
+    guards('plant', 4, 2, [['brute', 4, 3], ['normal', -3, 0], ['runner', 9, 5]], 10);
+    spawnPickup('battery', ...at('plant', -9.5, 8.4), { y: 1.06 });
+    spawnPickup('shells', ...at('plant', 9, -5));
+    spawnBarrel(...at('plant', -6, -11));
+    spawnBarrel(...at('plant', 8, -12));
+
+    // Substation: a nest among the transformers
+    spawnNest(...at('substation', 0, 0.5));
+    guards('substation', 0, 0, [['normal', -3, 1], ['normal', 3, 1]], 8);
+
+    guards('factory', 0, 2, [['normal', -5, 2], ['normal', 3, 3], ['runner', 7, -2]], 9);
+    spawnPickup('scrap', ...at('factory', -9, 2.5));
+    spawnPickup('scrap', ...at('factory', 6, 5));
+    spawnPickup('ammo', ...at('factory', 0, 5));
+    spawnNest(...at('storage', 6.5, -3));
+    guards('storage', 0, 0, [['normal', 0, 2], ['runner', -5, 1]], 8);
+    spawnPickup('medkit', ...at('storage', -7, 2));
+
+    // Rail yard: Old Pete is in the office (safe), husks out among the boxcars
+    guards('yard', 15, -12, [['normal', 12, -12], ['normal', 30, -13], ['runner', 50, -12]], 14);
+    spawnPickup('food', ...at('yard', 1.5, 2));
+    spawnPickup('water', ...at('yard', -1, 2.5));
+    spawnPickup('scrap', 160, -63);
+
+    // Truck stop (faces south): food and water
+    guards('truckStop', 0, -8, [['normal', 2, -8]]);
+    spawnPickup('food', ...at('truckStop', -0.8, 0.8));
+    spawnPickup('water', ...at('truckStop', 2.8, 0.8));
+
+    // Scrapyard and fuel tanks
+    guards('scrapyard', 0, 0, [['normal', -3, -3], ['normal', 4, 3], ['brute', 0, 10]], 12);
+    for (const [dx, dz] of [[-4, -10], [10, 0], [-10, 2], [3, 11]]) spawnPickup('scrap', ...at('scrapyard', dx, dz));
+    guards('tanks', 0, 0, [['normal', -2, 2], ['runner', 4, 6]], 10);
+    spawnBarrel(...at('tanks', 6, 4));
+    spawnBarrel(...at('tanks', 7, 5));
+
+    createHusk(145, 30);
+    createHusk(190, -10, 'runner');
+    createHusk(170, 40);
+    createHusk(120, 0);
+    spawnPickup('ammo', 145, -40);
+    spawnPickup('scrap', 190, 50);
 }

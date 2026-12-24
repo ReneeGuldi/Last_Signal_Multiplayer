@@ -5,6 +5,7 @@ import * as CANNON from 'cannon-es';
 import { camera, world } from '../core/engine.js';
 import { game } from '../core/state.js';
 import { controls, keys } from '../ui/input.js';
+import { canSprint, resetSurvival, updateSurvival, useJump } from './survival.js';
 
 //------------------------------------------------
 // Player
@@ -48,7 +49,18 @@ export const knockback = new THREE.Vector3();
 export function updatePlayer(dt) {
     if (!controls.isLocked) return;
 
-    const speed = (keys.ShiftLeft ? 12 : 6) * game.hazardSlow;
+    // Downed (team lobbies only): you can look around until someone revives you
+    if (game.downed) {
+        playerBody.velcoity.x = 0;
+        playerBody.velcoity.z = 0;
+        camera.position.set(playerBody.position.x, playerBody.position.y + 0.1, playerBody.position.z);
+        return;
+    }
+
+    const moving = keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD;
+    const sprinting = (keys.ShiftLeft || keys.ShiftRight) && moving && canSprint();
+    updateSurvival(dt, sprinting);
+    const speed = (sprinting ? 12 : 6) * game.hazardSlow;
 
     // which way is the camera facing - if looking down, don't slow the player
     const forward = new THREE.Vector3();
@@ -69,7 +81,7 @@ export function updatePlayer(dt) {
     playerBody.velocity.z = move.z + knockback.z;
     knockback.multiplyScalar(Math.max(0, 1 - dt * 6));
 
-    if (keys.Space && canJump) {
+    if (keys.Space && canJump && useJump()) {
         playerBody.velocity.y = 8;
         canJump = false;
     }
@@ -86,7 +98,7 @@ export function updatePlayer(dt) {
 export const hurtEl = document.getElementById('hurt');
 let hurtTimer = null;
 export function hurtPlayer(amount, fromPos = null, push = 0) {
-    if (game.gameOver || game.dead) return;
+    if (game.gameOver || game.dead || game.downed) return;
     game.health -= amount;
 
     hurtEl.style.opacity = Math.min(0.8, 0.25 + amount / 40);
@@ -114,4 +126,6 @@ export function respawnPlayer() {
     game.health = 100;
     game.ammo = Math.max(game.ammo, 15); // enough to fight your way back
     game.dead = false;
+    game.downed = false;
+    resetSurvival(true);
 }

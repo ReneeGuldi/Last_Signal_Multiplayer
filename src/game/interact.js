@@ -10,6 +10,9 @@ import { part } from '../world/builders.js';
 import { doorPrompt, doors, useDoor } from '../world/doors.js';
 import { at } from '../world/layout.js';
 import { notePaper } from '../world/outskirts.js';
+import { playerName } from '../net.js';
+import { keys } from '../ui/input.js';
+import { downedTeammateNearby, updateReviving } from './revive.js';
 
 //------------------------------------------------
 // Game Easter Eggs
@@ -23,7 +26,16 @@ export function addSecret(x, z, build, message, y = 0) {
     build(g);
     g.position.set(x, y, z);
     scene.add(g);
-    secrets.push({ x, y, z, message, found: false });
+    const secret = { x, y, z, message, found: false };
+    secrets.push(secret);
+    return secret;
+}
+
+// anything else that you can press e on: talking to npcs, the trader, and interacting with the tower's junction box.
+export const interactables = [];
+export function addInteractable(thing) {
+    interactables.push({ y: 0, reach: REACH, ...thing });
+    return thing;
 }
 
 export function buildSecrets() {
@@ -60,7 +72,23 @@ const REACH = 2;     // how close you need to be
 let focus = null;    // what E would use right now: { pickup } or { secret }
 let openNote = null; // the secret currently shown on screen
  
-export function updateInteraction() {
+export function updateInteraction(dt = 0) {
+    // Reviving a downed teammate (hold E)
+    const revive = updateReviving(dt, keys.KeyE);
+    if (revive !== null) {
+        const t = downedTeammateNearby();
+        focus = null;
+        promptEl.style.display = 'block';
+        promptEl.textContent = revive > 0 ? `Reviving ${playerName(t.id)}... ${Math.floor(revive * 100)}%` : `[Hold E] Revive ${playerName(t.id)}`;
+        return;
+    }
+
+    if (game.downed) {
+        focus = null;
+        promptEl.style.display = 'none';
+        return;
+    }
+    
     const px = playerBody.position.x;
     const pz = playerBody.position.z;
     const feet = playerBody.position.y - 0.5; // height of the floor you're standing on
@@ -89,6 +117,15 @@ export function updateInteraction() {
             bestDist = dist;
         }
     }
+
+    for (const t of interactables) {
+        const d = Math.hypot(px - t.x, pz - t.z) - (t.reach - REACH);
+        if (d < bestDist && Math.abs(feet - t.y) < 1.5) {
+            best = { thing: t };
+            bestDist = d;
+        }
+    }
+
     // doors count as close a little farther away, since you stand in front of them
     for (const door of doors) {
         if (door.kind === 'broken') continue;
@@ -110,11 +147,11 @@ export function updateInteraction() {
     promptEl.style.display = 'block';
     if (focus.pickup) {
         const p = focus.pickup;
-        promptEl.textContent = p.type === 'medkit' && game.health >= 100
-            ? 'Medkit (your health is full)'
-            : `[E] Pick up ${PICKUP_TYPES[p.type].label}`;
+        promptEl.textContent = `[E] Pick up ${PICKUP_TYPES[p.type].label}`;
     } else if (focus.door) {
         promptEl.textContent = doorPrompt(focus.door);
+    } else if (focus.thing) {
+        promptEl.textContent = focus.thing.prompt();
     } else if (focus.drawer) {
         promptEl.textContent = focus.drawer.open ? '[E] Close drawer' : '[E] Search drawer';
     } else {
@@ -131,6 +168,7 @@ export function interact() {
     if (focus.pickup) collect(focus.pickup);
     else if (focus.door) useDoor(focus.door);
     else if (focus.drawer) useDrawer(focus.drawer);
+    else if (focus.thing) focus.thing.use;
     else openSecret(focus.secret);
 }
  
@@ -142,7 +180,7 @@ function openSecret(s) {
         game.score += 50;
     }
     openNote = s;
-    noteTextEl.textContent = s.message;
+    noteTextEl.textContent = typeof s.message === 'function' ? s.message() : s.message;
     noteCountEl.textContent = `Secrets found: ${game.secretsFound}/${secrets.length}`;
     noteEl.style.display = 'block';
     promptEl.style.display = 'none';
