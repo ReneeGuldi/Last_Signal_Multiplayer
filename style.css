@@ -45,7 +45,7 @@ body { margin: 0; overflow: hidden; background: #000; font-family: monospace;}
 
 
 /* Survival bars for health, stamina, food, and water (bottom left corner now) */
-#bars { position: absolute; left: 16px; bottom: 16px; width: 240 px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; font-size: 13px; color: #e8c39e; text-shadow: 1px 1px 2px #000; }
+#bars { position: absolute; left: 16px; bottom: 16px; width: 240px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; font-size: 13px; color: #e8c39e; text-shadow: 1px 1px 2px #000; }
 
 #bars .bar { display: flex; align-items: center; gap: 8px; }
 #bars .bar span { width: 64px; }
