@@ -12,10 +12,14 @@ The Bloom has overrun Sector 9. Its spores turn people into *husks*. You're one 
 
 ## How to Play
 
-1. **Follow the dirt path into town and find the three radio parts**: the battery, the antenna coil and the transmitter. Each one glows yellow and is guarded by husks.
-2. **Bring them to the radio tower** to send the distress signal. The beacon starts flashing and a chopper appears overhead.
-3. **Fight your way down the evac road** to the south. Watch for wrecks, barbed wire, fire, a barricade and ambushes.
-4. **Hold the landing zone for 45 seconds** while the chopper descends and the husks get more aggressive.
+1. **Talk to Marta at the farm**: (press `E`). She explains what happened to the tower and where to start looking. 
+2. **Find the three radio parts**: the battery, the antenna coil, and the transmitter. The salvage crews hauled them out to downtown and the industrial district. Each one glows yellow and is guarded by Husks. 
+3. **Find the tower gate key**: Kessler's office at the City Hall building. He also details leaving the **code for the junction box at the radio tower** on four separate notes for the players to find. 
+4. **Open the tower gate, enter the code on the junction box, and bring all the radio parts**: This will send the distress signal. The beacon will start flashing and a chopper will appear overhead.
+5. **Fight your way down the evacuation road**: To the south. Watch for wrecks, barbed wire, fire, a barricade, and ambushes from husks in the area.
+6. **Hold the landing zone for 45 seconds** while the chopper descends and the husks get more aggressive.
+
+Keeping yourself alive along the way: Your **stamina** is used when you run and jump, while your **food and water** slowly drain throughout the game play. Eat and drink from your **backpack** (`Tab`). If either are empty and your health will start draining.
 
 Explore along the way. Locked buildings hide better weapons and supplies, keys are tucked away in other buildings, desk drawers can hold loot, supplies respawn, nests can be destroyed, and notes scattered around town tell the story of what happened here.
 
@@ -24,6 +28,8 @@ Explore along the way. Locked buildings hide better weapons and supplies, keys a
 | Action | Points |
 | --- | --- |
 | Radio part found | +100 |
+| Junction box unlocked | +100 |
+| Teammate revived | +50 |
 | Runner killed | +75 |
 | Husk killed | +100 |
 | Brute killed | +300 |
@@ -35,7 +41,11 @@ In a lobby, kills count for whoever made them.
 
 ## Tips
 - **Radio parts glow yellow** so you can spot them through the fog.
-- **Medkits restore 35 health.** You won't pick one up at full health, so it stays there for later.
+- **Medkits restore 35 health.** They are stored in your backpack; press `H` to use one quickly without entering the backpack (`Tab`).
+- **Your backpack has 12 slots.** Medkits, Food, Water, and Scrap go inside of it. Press `Tab` to eat, drink, heal, or drop items.
+- **Scrap is money.** Husks drop it and you will find it lying around the city. Trade it with **Gus** downtown for food, water, ammo, and medkits.
+- **Talk to other survivors** (Marta, Dana, and `Old` Pete): they help you find where the parts are, as well as the gat key and the code notes from Kessler.
+- **Downed, not out:** in a team lobby, hitting 0 health knocks you down instead of killing you. A teammate can hold `E` next to you to revive you. If nobody does within 45 seconds, you die and respawn at the farm.
 - **Press `E` to pick things up, read notes, open doors and open drawers.** A prompt appears when you're close enough.
 - **Some doors are locked.** The police station, motel rooms and fire station each need a key, and each key is hidden somewhere else in town. Check desk drawers.
 - **Ammo boxes give you 15 pistol bullets. Red ammo boxes give you 6 shotgun shells.** Husks sometimes drop either one.
@@ -57,7 +67,10 @@ In a lobby, kills count for whoever made them.
 | Jump | `Space` |
 | Look around | `Mouse` |
 | Attack (shoot or swing) | `Left-Click` |
-| Interact / pick up / read / open | `E` |
+| Interact / pick up / read / open / talk | `E` |
+| Revive a downed teammate | Hold `E` next to them |
+| Backpack | `Tab` |
+| Quick heal (uses a medkit) | `H` |
 | Switch weapon | `1` `2` `3` or `Mouse Wheel` |
 | Shove (works with no ammo) | `F` |
 | Pause / release the mouse | `Esc` |
@@ -87,12 +100,17 @@ In a lobby, kills count for whoever made them.
 - **Co-op multiplayer with lobbies**: host a game, share a 4-letter code, and play in one shared world with up to 8 survivors.
 - **Physics everywhere** (cannon-es): crates tumble, explosive barrels chain-react, doors get blown open, and the bus can be knocked loose.
 - **Husk AI** with guarding, wandering, alerting nearby husks, lunging, bashing doors, climbing stairs and losing interest.
-- **A town to explore**:
-  - **Downtown**: a police station and an apartment block with two floors, a pharmacy, a hardware store, houses and a gas station.
-  - **East side**: a motel, a grocery store, a fire station, a warehouse, and a row of suburb houses.
+- **A City to explore** (December 24, 2026, now about three times larger than before):
+  - **Downtown (West)**: City Hall, the WKRL radio station, a bank with a vault, a cafe, and Gus's trading post.
+  - **Industrial District (East)**: a power plant and substation, an electronics depot, a factory, a rail yard with box cars, a truck stop, a water tower, fuel tanks and a scrap yard.
+  - **Old town**: a police station and an apartment block with two floors, a pharmacy, hardware store, houses, and a gas station.
+  - **East Side**: a motel, a grocery store, a fire station, a warehouse, and a row of suburb houses.
   - **North End**: a two-floor school, a clinic, a laundromat and an auto garage.
   - **Outskirts**: the farm where you start, a diner, a military checkpoint, a crashed bus, a chapel and graveyard, a shed, a crashed helicopter, and a walled evac route to the landing zone.
   - **Streets** with sidewalks, street lamps, traffic lights, parked cars, benches, hydrants and mailboxes.
+- **A story to follow**: Survivors to talk to, a locked tower gate, and a junction code split across four different notes the player(s) must find. A trader who the player can sell scrap to.
+- **Survival**: health, stamina, food and water bars, and a backpack inventory.
+- **Downed & Revive**: in team lobbies, the ability to revive other players within your hosted lobby.
 - **Doors that open and close**, including double doors, locked doors with keys, and boarded-up doorways.
 - **Drawers that slide open**, some with loot inside.
 - **Three weapons**: pistol, shotgun and machete, with the shotgun and machete found by exploring.
