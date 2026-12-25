@@ -51,8 +51,8 @@ export function updatePlayer(dt) {
 
     // Downed (team lobbies only): you can look around until someone revives you
     if (game.downed) {
-        playerBody.velcoity.x = 0;
-        playerBody.velcoity.z = 0;
+        playerBody.velocity.x = 0;
+        playerBody.velocity.z = 0;
         camera.position.set(playerBody.position.x, playerBody.position.y + 0.1, playerBody.position.z);
         return;
     }

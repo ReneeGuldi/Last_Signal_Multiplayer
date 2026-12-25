@@ -49,6 +49,11 @@ export function panelKey(e) {
 
 // Clicking outside of the panel closes it 
 document.addEventListener('mousedown', (e) => {
+    if (current && !panelEl.contains(e.target) && overlay.style.display === 'none') closePanel();
+});
+
+// If the browser doesn't grab the mouse again, one click gets you back in
+document.addEventListener('pointerlockerror', () => {
     if (!current) overlay.style.display = 'flex';
 });
 

@@ -252,7 +252,7 @@ export function updateHusks(dt, time) {
 
         // if the husks are far from every player and not hunting anyone: stand still + skip thinking
         // This keeps the use of husks cheap
-        if (dist > SLEEP_DIST && h.mode == 'chase' && h.alertTimer <= 0 && h.stun <= 0) {
+        if (dist > SLEEP_DIST && h.mode !== 'chase' && h.alertTimer <= 0 && h.stun <= 0) {
             h.body.velocity.x = 0;
             h.body.velocity.z = 0;
             h.mesh.position.copy(h.body.position);
@@ -428,7 +428,7 @@ function killHusk(h, impulse, by = null) {
     const z = h.body.position.z;
     const floorY = Math.max(0, h.body.position.y - h.radius - 0.1);
     if (Math.random() < h.t.drop) dropLoot(Math.random() < 0.25 ? 'shells' : 'ammo', x, z, floorY);
-    if (Math.random() < 0.35) dropLoot('scrap', x = 0.8, z, floorY); // trader taking scrap
+    if (Math.random() < 0.35) dropLoot('scrap', x - 0.8, z, floorY); // trader taking scrap
     if (h.type === 'brute') dropLoot('medkit', x + 1, z, floorY);
 }
 

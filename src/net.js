@@ -516,7 +516,7 @@ export function updateRemotePlayers(dt) {
 
         // Downed teammates lay on the ground until another player revives them
         if (r.model) {
-            r.model.rotation.x = r.downed ? -Math.pi / 2 : 0;
+            r.model.rotation.x = r.downed ? -Math.PI / 2 : 0;
             if (r.downed) r.model.position.y = FEET_OFFSET + 0.2;
         }
         if (r.tag) r.tag.position.y = r.downed ? 0.6 : 1.75;

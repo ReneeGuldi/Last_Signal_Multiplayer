@@ -168,7 +168,7 @@ export function interact() {
     if (focus.pickup) collect(focus.pickup);
     else if (focus.door) useDoor(focus.door);
     else if (focus.drawer) useDrawer(focus.drawer);
-    else if (focus.thing) focus.thing.use;
+    else if (focus.thing) focus.thing.use();
     else openSecret(focus.secret);
 }
  

@@ -8,12 +8,12 @@ import { game } from '../core/state.js';
 import { addItem, countItem, removeItem } from './backpack.js';
 import { addInteractable } from './interact.js';
 import { cluesFound } from './keypad.js';
-import { playerBody } from './player.ks';
+import { playerBody } from './player.js';
 import { showMessage } from '../ui/hud.js';
 import { closePanel, el, openPanel, refreshPanel } from '../ui/panels.js';
 import { addBackpack } from '../world/gear.js';
 import { keyRing } from '../world/doors.js';
-import { addStaticCollider } from '../world/builders';
+import { addStaticCollider } from '../world/builders.js';
 
 export const npcs = [];
 const MODEL_SCALE = 2.4;
@@ -44,14 +44,14 @@ export function addNpc(x, z, rotY, opts) {
             c.castShadow = true;
         });
         m.scale.setScalar(MODEL_SCALE);
-        addBackpack(MODEL_SCALE);
+        addBackpack(m, MODEL_SCALE);
         root.add(m);
         limbs = { armL: m.getObjectByName('arm_left'), armR: m.getObjectByName('arm_right') };
     }
 
     addStaticCollider(0.6, 1.8, 0.6, x, z); // so you don't walk through them
 
-    const npc = { ...opts, x, z, y: opts.y ?? 0, rotY, root,lims, phase: Math.random() * 6, talkedTo: false };
+    const npc = { ...opts, x, z, y: opts.y ?? 0, rotY, root, limbs, phase: Math.random() * 6, talkedTo: false };
     npcs.push(npc);
     addInteractable({
         x, z, y: npc.y, reach: 2.6,
@@ -139,14 +139,14 @@ function full() {
 function openShop(npc) {
     openPanel('shop', (root) => {
         root.append(el('h2', {}, `${npc.name}'s trading post`));
-        root.append(el('div', {}, `Your scrap: ${countItem('scra[')}`));
+        root.append(el('div', {}, `Your scrap: ${countItem('scrap')}`));
         for (const offer of SHOP) {
             const afford = countItem('scrap') >= offer.price;
             root.append(el('div', { className: 'trade-row' },
                 el('span', {}, `${offer.label}`),
                 el('button', { disabled: !afford, onclick: () => buy(offer) }, `Buy (${offer.price} scrap)`)));
         }
-        root,append(el('div', { className: 'hint' }, 'Husks drop scrap, and there\'s more lying around the city. E or Esc: close'));
+        root.append(el('div', { className: 'hint' }, 'Husks drop scrap, and there\'s more lying around the city. E or Esc: close'));
     });
 }
 

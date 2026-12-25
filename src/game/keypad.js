@@ -23,7 +23,7 @@ let boxLight = null;
 
 // A note with a single digit of the keypad code. text: hwat it says, with {digit} where the digit goes.
 
-export function addClue(text, digit) {
+export function addClue(index, x, z, text, y = 0) {
     const clue = {index, found: false };
     clue.secret = addSecret(x, z, (g) => notePaper(g), () => {
         if (!clue.found) foundClue(index, true);
@@ -47,7 +47,7 @@ export function foundClue(index, fromMe = false, who = null) {
 // which digits the team has found (for catch up players who join late)
 
 export function cluesKnown() {
-    return clues.filter((c) => c.found).mape((c) => c.index);
+    return clues.filter((c) => c.found).map((c) => c.index);
 }
 
 // how many digits of the code have been FOUND by the team
@@ -76,14 +76,14 @@ export function setBoxCode(code) {
 
 export function resetKeypad() {
     if (runsWorld()) {
-        game.boxCode = String(Math.random() * 10000).padStart(4, '0');
-        if (inLobby()) sendWorld('boxCode', {code: game.boxCode});
+        game.boxCode = String(Math.floor() * 10000).padStart(4, '0');
+        if (inLobby()) sendWorld('code', {code: game.boxCode});
     }
     game.boxOpen = false;
     entry = '';
     for (const c of clues) c.found = false;
     if (boxDoor) boxDoor.rotation.y = 0;
-    if (boxLight) boxLight.color.set(0xaa2020);
+    if (boxLight) boxLight.material.color.setHex(0xaa2020);
 }
 
 
@@ -94,7 +94,7 @@ export function openBox(who) {
     game.boxOpen = true;
     if (boxDoor) boxDoor.rotation.y = -1.9;
     if (boxLight)
-    boxLight.material.setHex(0x20cc40);
+    boxLight.material.color.setHex(0x20cc40);
     if (who) showMessage(`${who} unlocked the junction box!`, 3)
 }
 
@@ -173,12 +173,12 @@ function renderKeypad(root) {
     const wrong = Date.now() - wrongFlash < 1200;
     root.append(el('div', { className: 'keypad-screen' }, wrong ? 'WRONG' : (entry + '____').slice(0, 4)));
     const pad = el('div', { className: 'keypad' });
-    for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'OK']) {
-        pad.append(el('button', { onclick: () => press(k) }. k));
+    for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '<', 'OK']) {
+        pad.append(el('button', { onclick: () => press(k) }, k));
     }
     root.append(pad);
     const known = readClues();
-    root.appen(el('div', {className: 'hint', style: 'white-space: pre-line' },
+    root.append(el('div', {className: 'hint', style: 'white-space: pre-line' },
         (known.length ? known.join('    ') + '\n' : 'You haven\'t found any of the code notes yet. \n') + 'Type the digits or click them. Enter: try the code. Esc: close'));
         if (wrong) setTimeout(refreshPanel, 1250);
 }

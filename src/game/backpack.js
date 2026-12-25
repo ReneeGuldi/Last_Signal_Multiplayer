@@ -148,8 +148,8 @@ function renderBackpack(root) {
         if (!s) return grid.append(el('div', { className: 'slot empty' }, 'empty'));
         const item = ITEMS[s.type];
         const acts = el('div', { className: 'acts' });
-        if (item.verb) acts.append(el('button', { onClick: () => useItem(s.type) }, item.verb));
-        acts.append(el('button', {onClick: () => dropSlot(i) }, 'Drop'));
+        if (item.verb) acts.append(el('button', { onclick: () => useItem(s.type) }, item.verb));
+        acts.append(el('button', {onclick: () => dropSlot(i) }, 'Drop'));
         grid.append(el('div', { className: 'slot' }, el('div', {}, item.name), el('div', { className: 'count' }, `xx${s.count}`), acts));
     });
 

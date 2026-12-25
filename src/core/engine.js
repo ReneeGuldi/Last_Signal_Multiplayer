@@ -51,7 +51,7 @@ world.defaultContactMaterial.friction = 0;
 // Ground
 const groundMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(700, 500),
-    new THREE.MeshStandardMaterial({ color: 0x8a6a4a, polygonOffest: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4  })
+    new THREE.MeshStandardMaterial({ color: 0x8a6a4a, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4  })
 );
 // planes start vertical, lay it flat
 groundMesh.rotation.x = -Math.PI / 2;
